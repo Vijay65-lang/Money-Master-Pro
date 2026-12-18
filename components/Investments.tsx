@@ -63,33 +63,33 @@ export const Investments: React.FC<InvestmentProps> = ({ currency, privacyMode }
   const displayValue = (amt: number) => privacyMode ? '****' : `${symbol}${amt.toLocaleString(undefined, {maximumFractionDigits: 0})}`;
 
   return (
-    <div className="p-4 md:p-8 space-y-8 animate-fade-in max-w-7xl mx-auto w-full">
-      <div className="flex justify-between items-center">
-         <h2 className="text-2xl md:text-3xl font-extrabold text-black dark:text-white flex items-center gap-3">
-            <div className="bg-indigo-600 p-2.5 rounded-xl text-white shadow-lg shadow-indigo-200 dark:shadow-none">
-                <TrendingUp size={24} />
+    <div className="space-y-6 animate-fade-in max-w-7xl mx-auto w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+         <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
+            <div className="bg-indigo-600 p-2.5 rounded-xl text-white shrink-0">
+                <TrendingUp size={20} />
             </div>
             Investment Calculator
          </h2>
       </div>
 
       {/* Mode Toggle */}
-      <div className="bg-white dark:bg-gray-900 p-1.5 rounded-2xl flex shadow-sm border border-gray-100 dark:border-gray-800 max-w-2xl overflow-x-auto no-scrollbar">
+      <div className="bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl grid grid-cols-2 sm:inline-flex gap-1 w-full sm:w-auto">
          {['sip', 'lumpsum', 'stepup', 'target'].map((m) => (
              <button 
                 key={m}
                 onClick={() => setMode(m as any)}
-                className={`flex-1 py-3 px-4 rounded-xl font-bold text-sm transition-all whitespace-nowrap ${mode === m ? 'bg-indigo-600 text-white shadow-md' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'}`}
+                className={`py-2.5 px-4 rounded-lg font-semibold text-xs sm:text-sm transition-all whitespace-nowrap min-h-[40px] interactive-press ${mode === m ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
              >
                  {m === 'sip' ? 'SIP' : m === 'lumpsum' ? 'Lumpsum' : m === 'stepup' ? 'Step-Up' : 'Target Goal'}
              </button>
          ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
          {/* Inputs Section */}
-         <div className="lg:col-span-3 bg-white dark:bg-gray-900 p-6 md:p-10 rounded-[2.5rem] shadow-xl border border-gray-100 dark:border-gray-800 h-full flex flex-col justify-center">
-            <div className="space-y-8">
+         <div className="lg:col-span-3 bg-white dark:bg-slate-900 p-5 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 h-full flex flex-col justify-center animate-stagger">
+            <div className="space-y-6">
                 {/* Dynamic Inputs based on Mode */}
                 {(mode === 'sip' || mode === 'stepup') && (
                     <div>
@@ -136,14 +136,14 @@ export const Investments: React.FC<InvestmentProps> = ({ currency, privacyMode }
                     </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                     <div>
                         <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2 block">Return Rate (%)</label>
                         <input 
                             type="number" 
                             value={rate} 
                             onChange={e => setRate(Number(e.target.value))}
-                            className="w-full bg-gray-50 dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-2xl p-4 text-xl font-bold text-gray-900 dark:text-white outline-none focus:border-indigo-500 transition-all" 
+                            className="w-full bg-gray-50 dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-2xl p-4 text-xl font-bold tabular-nums text-gray-900 dark:text-white outline-none focus:border-indigo-500 transition-all" 
                         />
                     </div>
                     <div>
@@ -152,7 +152,7 @@ export const Investments: React.FC<InvestmentProps> = ({ currency, privacyMode }
                             type="number" 
                             value={years} 
                             onChange={e => setYears(Number(e.target.value))}
-                            className="w-full bg-gray-50 dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-2xl p-4 text-xl font-bold text-gray-900 dark:text-white outline-none focus:border-indigo-500 transition-all" 
+                            className="w-full bg-gray-50 dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-2xl p-4 text-xl font-bold tabular-nums text-gray-900 dark:text-white outline-none focus:border-indigo-500 transition-all" 
                         />
                     </div>
                 </div>
@@ -164,7 +164,7 @@ export const Investments: React.FC<InvestmentProps> = ({ currency, privacyMode }
                         type="number" 
                         value={stepUp} 
                         onChange={e => setStepUp(Number(e.target.value))}
-                        className="w-full bg-gray-50 dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-2xl p-4 text-xl font-bold text-gray-900 dark:text-white outline-none focus:border-indigo-500 transition-all" 
+                        className="w-full bg-gray-50 dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-2xl p-4 text-xl font-bold tabular-nums text-gray-900 dark:text-white outline-none focus:border-indigo-500 transition-all" 
                         />
                     </div>
                 )}
@@ -172,55 +172,63 @@ export const Investments: React.FC<InvestmentProps> = ({ currency, privacyMode }
          </div>
 
          {/* Result Section */}
-         <div className="lg:col-span-2 flex flex-col gap-6">
+         <div className="lg:col-span-2 flex flex-col gap-5 animate-stagger" style={{ animationDelay: '80ms' }}>
             <div className="flex-1 bg-gradient-to-br from-indigo-600 to-violet-700 dark:from-indigo-900 dark:to-violet-900 p-8 rounded-[2.5rem] text-white shadow-2xl shadow-indigo-200 dark:shadow-none relative overflow-hidden flex flex-col justify-center">
                 <div className="absolute top-0 right-0 bg-white opacity-10 w-48 h-48 rounded-full -mr-10 -mt-10 blur-3xl pointer-events-none"></div>
                 <div className="absolute bottom-0 left-0 bg-indigo-900 opacity-20 w-32 h-32 rounded-full -ml-10 -mb-10 blur-xl pointer-events-none"></div>
                 
                 {mode === 'target' ? (
                      <>
-                        <p className="text-indigo-200 text-sm font-bold uppercase tracking-wide mb-2 relative z-10">Monthly Savings Needed</p>
-                        <h3 className="text-4xl md:text-5xl font-extrabold mb-8 relative z-10">{displayValue(requiredMonthly)}</h3>
+                        <p className="text-indigo-200 text-xs font-semibold uppercase tracking-wider mb-2 relative z-10">Monthly Savings Needed</p>
+                        <h3 className="text-4xl md:text-5xl font-extrabold mb-8 relative z-10 tabular-nums">{displayValue(requiredMonthly)}</h3>
                      </>
                 ) : (
                     <>
-                        <p className="text-indigo-200 text-sm font-bold uppercase tracking-wide mb-2 relative z-10">Maturity Value</p>
-                        <h3 className="text-4xl md:text-5xl font-extrabold mb-8 relative z-10">{displayValue(value)}</h3>
+                        <p className="text-indigo-200 text-xs font-semibold uppercase tracking-wider mb-2 relative z-10">Maturity Value</p>
+                        <h3 className="text-4xl md:text-5xl font-extrabold mb-8 relative z-10 tabular-nums">{displayValue(value)}</h3>
                     </>
                 )}
 
-                <div className="space-y-4 relative z-10">
-                    <div className="bg-white/10 p-5 rounded-2xl backdrop-blur-md border border-white/10 flex justify-between items-center">
+                <div className="space-y-3 relative z-10 tabular-nums">
+                    <div className="bg-white/10 p-4 rounded-2xl border border-white/10 flex justify-between items-center">
                         <div>
-                            <p className="text-[10px] text-indigo-200 font-bold uppercase tracking-widest">Invested Amount</p>
+                            <p className="text-xs text-indigo-200 font-medium">Invested Amount</p>
                             <p className="font-bold text-xl mt-0.5">{displayValue(invested)}</p>
                         </div>
                     </div>
                     {mode !== 'target' && (
-                        <div className="bg-emerald-500/20 p-5 rounded-2xl backdrop-blur-md border border-emerald-500/20 flex justify-between items-center">
+                        <div className="bg-emerald-500/20 p-4 rounded-2xl border border-emerald-400/20 flex justify-between items-center">
                             <div>
-                                <p className="text-[10px] text-emerald-200 font-bold uppercase tracking-widest">Wealth Gained</p>
+                                <p className="text-xs text-emerald-200 font-medium">Wealth Gained</p>
                                 <p className="font-bold text-xl text-emerald-300 mt-0.5">+{displayValue(profit)}</p>
                             </div>
-                            <TrendingUp className="text-emerald-300" size={24}/>
+                            <TrendingUp className="text-emerald-300" size={22}/>
                         </div>
                     )}
                 </div>
             </div>
 
-            {/* Insight/Ad Card */}
-            <div className="bg-white dark:bg-gray-900 p-6 rounded-[2.5rem] border border-gray-100 dark:border-gray-800 flex flex-col gap-4 shadow-sm group cursor-pointer hover:border-indigo-200 transition-colors">
-                <div className="flex justify-between items-start">
-                    <div className="bg-gray-100 dark:bg-gray-800 p-2.5 rounded-xl text-gray-900 dark:text-white">
-                        <TrendingUp size={20} />
-                    </div>
-                    <span className="text-[10px] bg-gray-200 dark:bg-gray-700 px-2 py-0.5 rounded text-gray-900 dark:text-white font-bold uppercase">Ad</span>
+            {/* Real Portfolio Composition Card */}
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col gap-4">
+                <div className="flex justify-between items-center">
+                    <h4 className="font-bold text-slate-900 dark:text-white text-sm">Principal vs. Returns</h4>
+                    <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                      {value > 0 ? `${Math.round((Math.max(0, profit) / value) * 100)}% Gain` : '0% Gain'}
+                    </span>
                 </div>
-                <div>
-                    <h4 className="font-bold text-gray-900 dark:text-white mb-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Market News</h4>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 font-medium leading-relaxed">
-                    Top 5 stocks to watch this week. Get expert analysis and real-time alerts.
-                    </p>
+                <div className="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
+                  <div
+                    className="h-full bg-indigo-600 transition-all duration-300"
+                    style={{ width: `${value > 0 ? Math.min(100, (invested / value) * 100) : 100}%` }}
+                  />
+                  <div
+                    className="h-full bg-emerald-500 transition-all duration-300"
+                    style={{ width: `${value > 0 ? Math.max(0, (profit / value) * 100) : 0}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                  <span>Principal: {value > 0 ? `${Math.round((invested / value) * 100)}%` : '100%'}</span>
+                  <span>Horizon: {years} {years === 1 ? 'yr' : 'yrs'} · {rate}% p.a.</span>
                 </div>
             </div>
          </div>

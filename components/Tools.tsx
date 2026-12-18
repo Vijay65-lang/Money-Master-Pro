@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   Calculator, Percent, TrendingUp, PieChart, Target, RefreshCcw, FileText, Scale, 
   BarChart3, ShieldCheck, Landmark, Tag, CheckCircle, Car, ShoppingCart, Bitcoin, 
@@ -7,7 +7,7 @@ import {
   Receipt, Sliders, Grid, RotateCcw, Flame, Key, ArrowRightLeft, Plus, Trash2, CheckSquare, Square, Home, Wallet, Activity, BriefcaseIcon, Lightbulb, UserCheck, Smartphone, Construction, History, ArrowLeft
 } from 'lucide-react';
 import { CurrencyCode, CURRENCY_SYMBOLS } from '../types';
-import { sbSaveToolData } from '../services/supabaseService';
+import { fbSaveToolData, fbLoadAllToolsData } from '../services/firebaseService';
 import { 
   PieChart as RePieChart, Pie, Cell, ResponsiveContainer, Tooltip as ReTooltip 
 } from 'recharts';
@@ -26,6 +26,7 @@ const EXCHANGE_RATES: Record<string, number> = {
 
 function usePersist<T>(userId: string, tool: string, field: string, initial: T): [T, React.Dispatch<React.SetStateAction<T>>] {
     const key = `mmp_${userId}_${tool}_${field}`;
+    const isInitialMount = useRef(true);
     const [val, setVal] = useState<T>(() => {
         try {
             const stored = localStorage.getItem(key);
@@ -34,10 +35,14 @@ function usePersist<T>(userId: string, tool: string, field: string, initial: T):
     });
 
     useEffect(() => {
+        if (isInitialMount.current) {
+            isInitialMount.current = false;
+            return;
+        }
         const t = setTimeout(() => {
             localStorage.setItem(key, JSON.stringify(val));
-            sbSaveToolData(userId, `${tool}_${field}`, val);
-        }, 1000);
+            fbSaveToolData(userId, `${tool}_${field}`, val).catch(console.error);
+        }, 1200);
         return () => clearTimeout(t);
     }, [val, key, userId, tool, field]);
 
@@ -78,9 +83,9 @@ const ResultCard = ({ title, amount, subtitle, color, symbol, privacyMode, fullW
     };
 
     return (
-        <div className={`p-6 rounded-[2rem] border-2 ${colors[color] || colors.indigo} flex flex-col justify-center items-center text-center ${fullWidth ? 'col-span-2' : ''}`}>
+        <div className={`p-4 sm:p-6 rounded-2xl sm:rounded-[2rem] border-2 ${colors[color] || colors.indigo} flex flex-col justify-center items-center text-center ${fullWidth ? 'col-span-1 sm:col-span-2' : ''}`}>
             <span className="text-[10px] font-black uppercase tracking-[0.2em] opacity-60 mb-2">{title}</span>
-            <span className="text-3xl font-black tracking-tighter">{displayAmount}</span>
+            <span className="text-2xl sm:text-3xl font-black tracking-tighter tabular-nums">{displayAmount}</span>
             {subtitle && <span className="text-[10px] font-black uppercase tracking-widest mt-2 opacity-50">{subtitle}</span>}
         </div>
     );
@@ -116,10 +121,10 @@ const CurrencyConverter = ({ userId, privacyMode }: any) => {
     return (
         <div className="space-y-6 animate-fade-in">
             <InputGroup label="Amount" value={amount} onChange={setAmount} />
-            <div className="grid grid-cols-[1fr,auto,1fr] gap-3 items-end">
-                <select value={from} onChange={e=>setFrom(e.target.value)} className="w-full p-4 bg-gray-50 dark:bg-gray-800 rounded-2xl font-black outline-none border-none text-sm">{CURRENCIES.map(c=><option key={c}>{c}</option>)}</select>
-                <button onClick={()=>{setFrom(to); setTo(from)}} className="p-4 bg-brand-600 text-white rounded-2xl hover:scale-105 active:scale-95 transition-all shadow-lg"><ArrowRightLeft size={20}/></button>
-                <select value={to} onChange={e=>setTo(e.target.value)} className="w-full p-4 bg-gray-50 dark:bg-gray-800 rounded-2xl font-black outline-none border-none text-sm">{CURRENCIES.map(c=><option key={c}>{c}</option>)}</select>
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-3 items-center sm:items-end">
+                <select value={from} onChange={e=>setFrom(e.target.value)} className="w-full p-4 bg-gray-50 dark:bg-gray-800 rounded-2xl font-black outline-none border-none text-sm min-h-[48px]">{CURRENCIES.map(c=><option key={c}>{c}</option>)}</select>
+                <button onClick={()=>{setFrom(to); setTo(from)}} className="p-3.5 bg-brand-600 text-white rounded-2xl hover:scale-105 active:scale-95 transition-all shadow-lg justify-self-center min-w-[44px] min-h-[44px] flex items-center justify-center"><ArrowRightLeft size={20}/></button>
+                <select value={to} onChange={e=>setTo(e.target.value)} className="w-full p-4 bg-gray-50 dark:bg-gray-800 rounded-2xl font-black outline-none border-none text-sm min-h-[48px]">{CURRENCIES.map(c=><option key={c}>{c}</option>)}</select>
             </div>
             <ResultCard title={`Converted to ${to}`} amount={converted} symbol={CURRENCY_SYMBOLS[to as CurrencyCode]} color="green" fullWidth />
         </div>
@@ -138,12 +143,12 @@ const SIPCalc = ({ symbol, userId }: any) => {
     return (
         <div className="space-y-6">
             <InputGroup label="Monthly Investment" value={monthly} onChange={setMonthly} symbol={symbol} />
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <InputGroup label="Expected Rate %" value={rate} onChange={setRate} suffix="%" />
                 <InputGroup label="Period (Years)" value={years} onChange={setYears} suffix="Y" />
             </div>
             <DonutChart data={chartData} totalLabel="Estimated Value" totalValue={`${symbol}${maturityValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}`} />
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <ResultCard title="Total Invested" amount={totalInvested} symbol={symbol} color="indigo" />
                 <ResultCard title="Wealth Gains" amount={maturityValue - totalInvested} symbol={symbol} color="green" />
             </div>
@@ -164,7 +169,7 @@ const EMICalc = ({ symbol, userId }: any) => {
     return (
         <div className="space-y-6">
             <InputGroup label="Loan Principal" value={loan} onChange={setLoan} symbol={symbol} />
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <InputGroup label="Interest Rate %" value={rate} onChange={setRate} suffix="%" />
                 <InputGroup label="Tenure (Years)" value={years} onChange={setYears} suffix="Y" />
             </div>
@@ -179,7 +184,7 @@ const SimpleTool = ({ userId, id, title, inputs, formula, color, symbol, subtitl
     const result = formula(vals);
     return (
         <div className="space-y-6">
-            <div className={`grid ${inputs.length > 2 ? 'grid-cols-2' : 'grid-cols-1'} gap-4`}>
+            <div className={`grid ${inputs.length > 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'} gap-4`}>
                 {inputs.map((inp: any, idx: number) => (
                     <InputGroup key={inp.label} label={inp.label} value={vals[idx]} onChange={(v:any)=>{const n=[...vals]; n[idx]=v; setVals(n)}} symbol={inp.sym ? symbol : ""} suffix={inp.suf || ""} />
                 ))}
@@ -197,22 +202,22 @@ const ShoppingListTool = ({ userId, symbol }: any) => {
     const total = items.reduce((s, i) => s + (i.d ? 0 : i.p), 0);
     return (
         <div className="flex flex-col h-full space-y-4">
-            <div className="flex gap-2">
-                <input value={newText} onChange={e=>setNewText(e.target.value)} placeholder="Item..." className="flex-1 bg-gray-50 dark:bg-gray-800 p-4 rounded-2xl outline-none font-black text-xs" />
-                <input value={newPrice} onChange={e=>setNewPrice(e.target.value)} placeholder="Price" type="number" className="w-20 bg-gray-50 dark:bg-gray-800 p-4 rounded-2xl outline-none font-black text-xs" />
-                <button onClick={add} className="bg-brand-600 text-white p-4 rounded-2xl active:scale-90 transition-all shadow-md"><Plus size={20}/></button>
+            <div className="flex flex-wrap sm:flex-nowrap gap-2">
+                <input value={newText} onChange={e=>setNewText(e.target.value)} placeholder="Item..." className="flex-1 min-w-[140px] bg-gray-50 dark:bg-gray-800 p-3.5 rounded-2xl outline-none font-bold text-xs" />
+                <input value={newPrice} onChange={e=>setNewPrice(e.target.value)} placeholder="Price" type="number" className="w-24 bg-gray-50 dark:bg-gray-800 p-3.5 rounded-2xl outline-none font-bold text-xs tabular-nums" />
+                <button onClick={add} className="bg-brand-600 text-white p-3.5 rounded-2xl interactive-press shadow-md min-w-[44px] min-h-[44px] flex items-center justify-center"><Plus size={20}/></button>
             </div>
             <div className="flex-1 overflow-y-auto space-y-2 max-h-[300px] custom-scrollbar">
                 {items.length === 0 ? (
-                    <div className="py-20 text-center opacity-40"><ShoppingCart className="mx-auto mb-2"/><p className="text-[10px] uppercase font-black tracking-widest">List is empty</p></div>
+                    <div className="py-16 text-center opacity-40"><ShoppingCart className="mx-auto mb-2"/><p className="text-[10px] uppercase font-black tracking-widest">List is empty</p></div>
                 ) : (
                     items.map(i => (
-                        <div key={i.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-2xl group border border-transparent hover:border-brand-500/10 transition-all">
-                            <div className="flex items-center gap-3">
-                                <button onClick={()=>setItems(items.map(x=>x.id===i.id?{...x,d:!x.d}:x))} className={i.d ? 'text-emerald-500' : 'text-gray-400'}>{i.d ? <CheckSquare size={18}/> : <Square size={18}/>}</button>
-                                <span className={`font-bold text-xs ${i.d ? 'line-through opacity-40' : ''}`}>{i.t} {i.p > 0 && `(${symbol}${i.p})`}</span>
+                        <div key={i.id} className="flex items-center justify-between p-3.5 bg-gray-50 dark:bg-gray-800 rounded-2xl group border border-transparent hover:border-brand-500/10 transition-all">
+                            <div className="flex items-center gap-3 min-w-0">
+                                <button onClick={()=>setItems(items.map(x=>x.id===i.id?{...x,d:!x.d}:x))} className={`min-w-[28px] min-h-[28px] flex items-center justify-center ${i.d ? 'text-emerald-500' : 'text-gray-400'}`}>{i.d ? <CheckSquare size={18}/> : <Square size={18}/>}</button>
+                                <span className={`font-bold text-xs truncate ${i.d ? 'line-through opacity-40' : ''}`}>{i.t} {i.p > 0 && `(${symbol}${i.p})`}</span>
                             </div>
-                            <button onClick={()=>setItems(items.filter(x=>x.id!==i.id))} className="text-gray-400 hover:text-rose-500 opacity-0 group-hover:opacity-100 transition-all"><Trash2 size={16}/></button>
+                            <button onClick={()=>setItems(items.filter(x=>x.id!==i.id))} className="text-gray-400 hover:text-rose-500 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all p-1.5"><Trash2 size={16}/></button>
                         </div>
                     ))
                 )}
@@ -272,8 +277,33 @@ const TOOL_COMPONENTS: any = {
 
 export const Tools: React.FC<ToolsProps> = ({ currency, userId, privacyMode }) => {
   const [activeTool, setActiveTool] = useState<string | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState<string>('All');
+  const [synced, setSynced] = useState(false);
   const symbol = CURRENCY_SYMBOLS[currency];
-  
+
+  useEffect(() => {
+    let active = true;
+    fbLoadAllToolsData(userId)
+      .then((cloudTools) => {
+        if (!active) return;
+        Object.entries(cloudTools).forEach(([toolKey, val]) => {
+          const storageKey = `mmp_${userId}_${toolKey}`;
+          if (localStorage.getItem(storageKey) === null) {
+            localStorage.setItem(storageKey, JSON.stringify(val));
+          }
+        });
+        setSynced(true);
+      })
+      .catch((err) => {
+        console.error('Tool sync load error:', err);
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+
+  const categories = ['All', 'Wealth', 'Plan', 'Loan', 'Business', 'Daily'];
+
   const toolsList = [
     { id: 'sip', name: 'SIP Wealth', icon: TrendingUp, color: 'emerald', cat: 'Wealth' },
     { id: 'fd', name: 'Fixed Deposit', icon: Landmark, color: 'indigo', cat: 'Wealth' },
@@ -289,7 +319,7 @@ export const Tools: React.FC<ToolsProps> = ({ currency, userId, privacyMode }) =
     { id: 'networth', name: 'Net Worth', icon: Wallet, color: 'indigo', cat: 'Plan' },
     { id: 'salary', name: 'Net Salary', icon: BriefcaseIcon, color: 'emerald', cat: 'Plan' },
     { id: 'rental', name: 'Rental Yield', icon: Key, color: 'orange', cat: 'Plan' },
-    { id: 'retire', name: 'Retirement fund', icon: Landmark, color: 'indigo', cat: 'Plan' },
+    { id: 'retire', name: 'Retirement Fund', icon: Landmark, color: 'indigo', cat: 'Plan' },
     { id: 'home_aff', name: 'Home Afford.', icon: Home, color: 'emerald', cat: 'Plan' },
     { id: 'emi', name: 'EMI Adv.', icon: Calculator, color: 'blue', cat: 'Loan' },
     { id: 'mortgage', name: 'Mortgage', icon: Home, color: 'blue', cat: 'Loan' },
@@ -309,47 +339,110 @@ export const Tools: React.FC<ToolsProps> = ({ currency, userId, privacyMode }) =
     { id: 'subs', name: 'Sub Tracker', icon: Smartphone, color: 'rose', cat: 'Daily' },
   ];
 
+  const visibleTools = categoryFilter === 'All' ? toolsList : toolsList.filter((t) => t.cat === categoryFilter);
+  const currentToolMeta = toolsList.find((t) => t.id === activeTool);
+
   return (
-    <div className="p-4 animate-fade-in h-full flex flex-col">
-      <div className="flex items-center justify-between mb-8 shrink-0">
-        <h2 className="text-3xl font-black text-gray-950 dark:text-white tracking-tighter flex items-center gap-3">
-          <div className="p-3 bg-brand-600 rounded-2xl text-white shadow-xl shadow-brand-500/20"><Grid size={24}/></div>
-          Power Tools
-        </h2>
-        {activeTool && <button onClick={() => setActiveTool(null)} className="text-xs font-black uppercase tracking-widest text-brand-600 hover:opacity-70 transition-all flex items-center gap-2"><ArrowLeft size={16}/> Back to Grid</button>}
+    <div className="animate-fade-in h-full flex flex-col">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 shrink-0">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-3">
+            <div className="p-2.5 bg-brand-600 rounded-xl text-white">
+              <Grid size={20} />
+            </div>
+            {currentToolMeta ? currentToolMeta.name : 'Financial Calculators'}
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            {currentToolMeta ? `${currentToolMeta.cat} · Auto-saved to cloud` : `${visibleTools.length} calculators available · Synced with Firebase`}
+          </p>
+        </div>
+
+        {activeTool ? (
+          <button
+            onClick={() => setActiveTool(null)}
+            className="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-2 whitespace-nowrap shrink-0 self-start sm:self-auto"
+          >
+            <ArrowLeft size={16} /> Back to Calculators
+          </button>
+        ) : (
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl overflow-x-auto no-scrollbar">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setCategoryFilter(cat)}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                  categoryFilter === cat
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-      
+
       {activeTool ? (
-        <div className="bg-white dark:bg-gray-900 p-8 rounded-[3rem] shadow-2xl border border-gray-100 dark:border-gray-800 animate-slide-up flex-1 flex flex-col max-w-xl mx-auto w-full overflow-hidden">
-           <div className="flex-1 overflow-y-auto custom-scrollbar pb-8 px-2">
-                {TOOL_COMPONENTS[activeTool] ? React.createElement(TOOL_COMPONENTS[activeTool], { symbol, userId, privacyMode }) : <div className="text-center py-20 opacity-40"><Construction className="mx-auto mb-4"/><p className="font-black uppercase tracking-widest text-xs">Tool Under Construction</p></div>}
-           </div>
+        <div
+          key={`${activeTool}-${synced ? 's' : 'l'}`}
+          className="bg-white dark:bg-slate-900 p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 animate-slide-up flex-1 flex flex-col max-w-xl mx-auto w-full overflow-hidden"
+        >
+          <div className="flex-1 overflow-y-auto custom-scrollbar pb-4 px-1 tabular-nums">
+            {TOOL_COMPONENTS[activeTool] ? (
+              React.createElement(TOOL_COMPONENTS[activeTool], { symbol, userId, privacyMode })
+            ) : (
+              <div className="text-center py-20 opacity-40">
+                <Construction className="mx-auto mb-4" />
+                <p className="font-semibold text-xs">Tool Under Construction</p>
+              </div>
+            )}
+          </div>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 pb-32 overflow-y-auto custom-scrollbar flex-1 px-1">
-             {toolsList.map((tool) => (
-                <button key={tool.id} onClick={() => setActiveTool(tool.id)} className="flex flex-col items-center justify-center p-8 bg-white dark:bg-gray-900 rounded-[2.5rem] shadow-sm border border-gray-100 dark:border-gray-800 hover:shadow-2xl hover:border-brand-500/20 transition-all active:scale-95 group relative min-h-[200px]">
-                    <div className={`p-5 rounded-3xl mb-4 transition-all group-hover:scale-110 duration-500 flex items-center justify-center shrink-0 shadow-sm
-                        ${tool.color === 'emerald' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400' : 
-                          tool.color === 'indigo' ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400' :
-                          tool.color === 'pink' ? 'bg-pink-50 text-pink-600 dark:bg-pink-900/20 dark:text-pink-400' :
-                          tool.color === 'teal' ? 'bg-teal-50 text-teal-600 dark:bg-teal-900/20 dark:text-teal-400' :
-                          tool.color === 'orange' ? 'bg-orange-50 text-orange-600 dark:bg-orange-900/20 dark:text-orange-400' :
-                          tool.color === 'green' ? 'bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400' :
-                          tool.color === 'purple' ? 'bg-purple-50 text-purple-600 dark:bg-purple-900/20 dark:text-purple-400' :
-                          tool.color === 'red' ? 'bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400' :
-                          tool.color === 'rose' ? 'bg-rose-50 text-rose-600 dark:bg-rose-900/20 dark:text-rose-400' :
-                          tool.color === 'blue' ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400' :
-                          tool.color === 'slate' ? 'bg-slate-50 text-slate-600 dark:bg-slate-900/20 dark:text-slate-400' :
-                          'bg-brand-50 text-brand-600 dark:bg-brand-900/20 dark:text-brand-400'
-                        }`}
-                    >
-                        <tool.icon size={32} />
-                    </div>
-                    <span className="font-black text-gray-950 dark:text-white text-sm text-center leading-tight mb-1">{tool.name}</span>
-                    <span className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-400 opacity-60">{tool.cat}</span>
-                </button>
-            ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pb-12 overflow-y-auto custom-scrollbar flex-1">
+          {visibleTools.map((tool, idx) => (
+            <button
+              key={tool.id}
+              onClick={() => setActiveTool(tool.id)}
+              style={{ animationDelay: `${Math.min(idx * 25, 250)}ms` }}
+              className="flex flex-row sm:flex-col items-center sm:items-start justify-start sm:justify-between gap-4 sm:gap-0 p-4 sm:p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 hover:border-brand-500/40 interactive-card animate-stagger group text-left min-h-[72px] sm:min-h-[140px]"
+            >
+              <div
+                className={`p-3 rounded-xl transition-transform duration-200 group-hover:scale-105 flex items-center justify-center shrink-0 ${
+                  tool.color === 'emerald'
+                    ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400'
+                    : tool.color === 'indigo'
+                    ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400'
+                    : tool.color === 'pink'
+                    ? 'bg-pink-50 text-pink-600 dark:bg-pink-900/20 dark:text-pink-400'
+                    : tool.color === 'teal'
+                    ? 'bg-teal-50 text-teal-600 dark:bg-teal-900/20 dark:text-teal-400'
+                    : tool.color === 'orange'
+                    ? 'bg-orange-50 text-orange-600 dark:bg-orange-900/20 dark:text-orange-400'
+                    : tool.color === 'green'
+                    ? 'bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400'
+                    : tool.color === 'purple'
+                    ? 'bg-purple-50 text-purple-600 dark:bg-purple-900/20 dark:text-purple-400'
+                    : tool.color === 'red'
+                    ? 'bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400'
+                    : tool.color === 'rose'
+                    ? 'bg-rose-50 text-rose-600 dark:bg-rose-900/20 dark:text-rose-400'
+                    : tool.color === 'blue'
+                    ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400'
+                    : tool.color === 'slate'
+                    ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                    : 'bg-brand-50 text-brand-600 dark:bg-brand-900/20 dark:text-brand-400'
+                }`}
+              >
+                <tool.icon size={22} />
+              </div>
+              <div className="mt-4">
+                <span className="font-bold text-slate-900 dark:text-white text-sm block leading-snug">{tool.name}</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 block">{tool.cat}</span>
+              </div>
+            </button>
+          ))}
         </div>
       )}
     </div>

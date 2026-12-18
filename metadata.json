@@ -1,5 +1,6 @@
 {
   "name": "Money Master Pro",
   "description": "The ultimate all-in-one finance super app. Track expenses, income, investments, and get AI-powered financial advice in a clean, professional interface.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

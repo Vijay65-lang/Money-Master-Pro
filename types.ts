@@ -57,7 +57,6 @@ export enum ViewState {
   TOOLS = 'TOOLS',
   AI_BRAIN = 'AI_BRAIN',
   PROFILE = 'PROFILE',
-  RESET_PASSWORD = 'RESET_PASSWORD',
 }
 
 export interface ChartData {
@@ -70,13 +69,14 @@ export type CurrencyCode = 'USD' | 'INR' | 'EUR' | 'GBP' | 'JPY';
 export type Theme = 'light' | 'dark';
 
 export interface UserProfile {
-  id: string; // Supabase UUID
+  id: string; // Firebase Auth UID
   name: string;
-  email: string; // Primary ID
+  email: string; // Primary Email
   currency: CurrencyCode;
   theme: Theme;
   privacyMode: boolean; // Masks balances
-  lastLogin: number; // For session timeout
+  budgetAlerts?: boolean; // Alerts when expenses exceed 80% of income
+  lastLogin: number; // Timestamp of last login
   cloudConnected?: boolean;
 }
 
